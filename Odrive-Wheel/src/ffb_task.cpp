@@ -98,6 +98,7 @@ public:
 
         // EffectsCalculator entrega torque clipado em [-0x7FFF, +0x7FFF].
         // Soma os axis effects calculados em calculateAxisEffects (sempre ativos).
+        torque *= fxRatio_;
         int32_t totalTorque = torque + axisEffectTorque_;
 
         // Slew limit (max change por ms) — 0 desativa
@@ -113,9 +114,9 @@ public:
         if (totalTorque >  0x7FFF) totalTorque = 0x7FFF;
         if (totalTorque < -0x7FFF) totalTorque = -0x7FFF;
 
-        float t = (float)totalTorque / (float)0x7FFF * maxTorque_Nm_ * fxRatio_;
+        float t = (float)totalTorque / (float)0x7FFF * maxTorque_Nm_;
         pending_torque_ = t;
-        metrics_.torque = totalTorque;
+        metrics_.torque = t;
         s_diag_set_eff_torque++;
         s_diag_last_torque_int32 = totalTorque;
     }
@@ -568,7 +569,7 @@ extern "C" uint32_t ffb_diag_hidget(void)         { return s_diag_hidget; }
 extern "C" uint32_t ffb_diag_set_eff_torque(void) { return s_diag_set_eff_torque; }
 extern "C" int32_t  ffb_diag_last_torque(void)    { return s_diag_last_torque_int32; }
 extern "C" int      ffb_diag_active_effects(void) { return ffb_count_active_effects(); }
-extern "C" float    ffb_diag_pending_torque(void) { return s_axis_raw ? s_axis_raw->getMetrics()->torque / (float)0x7FFF * (s_axis_raw->maxTorque_Nm_ * s_axis_raw->fxRatio_) : 0.0f; }
+extern "C" float    ffb_diag_pending_torque(void) { return s_axis_raw ? s_axis_raw->getMetrics()->torque : 0.0f; }
 extern "C" int      ffb_diag_ffb_active_flag(void){ return (s_hidffb && s_hidffb->getFfbActive()) ? 1 : 0; }
 
 // Encontra o N-ésimo effect com state != INACTIVE (n=0 → primeiro, n=1 →
