@@ -25,7 +25,15 @@
 #if HW_VERSION_MINOR <= 3
 #define SHUNT_RESISTANCE (675e-6f)
 #else
-#define SHUNT_RESISTANCE (500e-6f)
+// Linear range of the DRV8301 opamp output: 0.3V...5.7V. We set the upper limit
+// to 3.0V so that it's symmetric around the center point of 1.65V.
+//
+// DRV8301 opamp has selectable gain of 10/20/40/80
+// Set by user option requested_current_range(float)[5–80 A]
+//
+// So 1.62/(0.002*40)=20.25A
+// 200e-5 = 0.00200 ohm
+#define SHUNT_RESISTANCE (200e-5f)
 #endif
 
 #define AXIS_COUNT (2)
